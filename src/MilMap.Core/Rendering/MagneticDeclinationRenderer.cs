@@ -224,15 +224,14 @@ public class MagneticDeclinationRenderer
         using var labelPaint = new SKPaint
         {
             Color = _options.ForegroundColor,
-            TextSize = _options.LabelFontSize,
-            IsAntialias = true,
-            TextAlign = SKTextAlign.Center
+            IsAntialias = true
         };
+        using var labelFont = new SKFont(SKTypeface.Default, _options.LabelFontSize);
 
         // Draw True North arrow (straight up, with star)
         DrawArrow(canvas, centerX, centerY, 0, _options.TrueNorthArrowLength, arrowPaint, fillPaint);
         DrawStar(canvas, centerX, centerY - _options.TrueNorthArrowLength - 8, 5, fillPaint);
-        canvas.DrawText("TN", centerX, centerY - _options.TrueNorthArrowLength - 15, labelPaint);
+        canvas.DrawText("TN", centerX, centerY - _options.TrueNorthArrowLength - 15, SKTextAlign.Center, labelFont, labelPaint);
 
         // Draw Magnetic North arrow (rotated by declination)
         float magAngle = (float)declination;
@@ -243,7 +242,7 @@ public class MagneticDeclinationRenderer
         // MN label
         float mnLabelX = centerX + (float)((_options.MagneticNorthArrowLength + 12) * Math.Sin(magAngle * Math.PI / 180));
         float mnLabelY = centerY - (float)((_options.MagneticNorthArrowLength + 12) * Math.Cos(magAngle * Math.PI / 180));
-        canvas.DrawText("MN", mnLabelX, mnLabelY, labelPaint);
+        canvas.DrawText("MN", mnLabelX, mnLabelY, SKTextAlign.Center, labelFont, labelPaint);
 
         // Draw Grid North arrow if enabled
         if (_options.ShowGridNorth)
@@ -264,7 +263,7 @@ public class MagneticDeclinationRenderer
             
             float gnLabelX = centerX + (float)((_options.GridNorthArrowLength + 12) * Math.Sin(gnAngle * Math.PI / 180));
             float gnLabelY = centerY - (float)((_options.GridNorthArrowLength + 12) * Math.Cos(gnAngle * Math.PI / 180));
-            canvas.DrawText("GN", gnLabelX, gnLabelY, labelPaint);
+            canvas.DrawText("GN", gnLabelX, gnLabelY, SKTextAlign.Center, labelFont, labelPaint);
         }
 
         // Draw declination angle arc
@@ -289,13 +288,13 @@ public class MagneticDeclinationRenderer
         // Draw declination value label
         string declinationStr = FormatDeclination(declination);
         float labelY = _options.Height - 20;
-        canvas.DrawText(declinationStr, centerX, labelY, labelPaint);
+        canvas.DrawText(declinationStr, centerX, labelY, SKTextAlign.Center, labelFont, labelPaint);
 
         // Draw annual change if enabled
         if (_options.ShowAnnualChange)
         {
             string changeStr = $"({annualChange:+0.0;-0.0}°/year)";
-            canvas.DrawText(changeStr, centerX, labelY + 12, labelPaint);
+            canvas.DrawText(changeStr, centerX, labelY + 12, SKTextAlign.Center, labelFont, labelPaint);
         }
 
         return new MagneticDeclinationResult(declination, annualChange, gridConvergence, year, bitmap);

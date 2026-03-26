@@ -127,17 +127,18 @@ public class ScaleBarRenderer
         using var textPaint = new SKPaint
         {
             Color = _options.TextColor,
-            TextSize = _options.LabelFontSize,
             IsAntialias = true
         };
+        using var textFont = new SKFont(SKTypeface.Default, _options.LabelFontSize);
 
         using var titlePaint = new SKPaint
         {
             Color = _options.TextColor,
-            TextSize = _options.LabelFontSize + 2,
-            IsAntialias = true,
-            Typeface = SKTypeface.FromFamilyName(null, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
+            IsAntialias = true
         };
+        using var titleFont = new SKFont(
+            SKTypeface.FromFamilyName(null, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright),
+            _options.LabelFontSize + 2);
 
         using var fillPaintPrimary = new SKPaint
         {
@@ -160,10 +161,9 @@ public class ScaleBarRenderer
 
         // Draw scale ratio title
         string title = $"SCALE 1:{_options.ScaleRatio:N0}";
-        var titleBounds = new SKRect();
-        titlePaint.MeasureText(title, ref titleBounds);
-        float titleX = (bitmapWidth - titleBounds.Width) / 2;
-        canvas.DrawText(title, titleX, 20, titlePaint);
+        float titleWidth = titleFont.MeasureText(title, titlePaint);
+        float titleX = (bitmapWidth - titleWidth) / 2;
+        canvas.DrawText(title, titleX, 20, titleFont, titlePaint);
 
         float currentY = titleHeight;
 
@@ -171,7 +171,7 @@ public class ScaleBarRenderer
         if (_options.ShowMetric)
         {
             DrawScaleBar(canvas, padding, currentY, metricPixelWidth, roundedMeters,
-                "m", "km", 1000, fillPaintPrimary, fillPaintSecondary, strokePaint, textPaint);
+                "m", "km", 1000, fillPaintPrimary, fillPaintSecondary, strokePaint, textPaint, textFont);
             currentY += rowHeight;
         }
 
@@ -180,7 +180,7 @@ public class ScaleBarRenderer
         {
             int imperialFeet = (int)(roundedMiles * 5280);
             DrawScaleBar(canvas, padding, currentY, imperialPixelWidth, imperialFeet,
-                "ft", "mi", 5280, fillPaintPrimary, fillPaintSecondary, strokePaint, textPaint);
+                "ft", "mi", 5280, fillPaintPrimary, fillPaintSecondary, strokePaint, textPaint, textFont);
         }
 
         return new ScaleBarResult(bitmap, roundedMeters, roundedMiles);
@@ -189,7 +189,7 @@ public class ScaleBarRenderer
     private void DrawScaleBar(
         SKCanvas canvas, float x, float y, int pixelWidth, int totalUnits,
         string smallUnit, string largeUnit, int unitsPerLarge,
-        SKPaint primary, SKPaint secondary, SKPaint stroke, SKPaint text)
+        SKPaint primary, SKPaint secondary, SKPaint stroke, SKPaint text, SKFont textFont)
     {
         // Determine number of segments (typically 4-5)
         int numSegments = 5;
@@ -216,7 +216,7 @@ public class ScaleBarRenderer
         float labelY = barY + _options.BarHeight + 15;
 
         // Start label (0)
-        canvas.DrawText("0", x, labelY, text);
+        canvas.DrawText("0", x, labelY, textFont, text);
 
         // End label
         string endLabel;
@@ -230,9 +230,8 @@ public class ScaleBarRenderer
             endLabel = $"{totalUnits} {smallUnit}";
         }
 
-        var endBounds = new SKRect();
-        text.MeasureText(endLabel, ref endBounds);
-        canvas.DrawText(endLabel, x + pixelWidth - endBounds.Width, labelY, text);
+        float endWidth = textFont.MeasureText(endLabel, text);
+        canvas.DrawText(endLabel, x + pixelWidth - endWidth, labelY, textFont, text);
 
         // Middle labels for major segments
         for (int i = 1; i < numSegments; i++)
@@ -249,10 +248,9 @@ public class ScaleBarRenderer
                 segmentLabel = segmentUnits.ToString();
             }
 
-            var segBounds = new SKRect();
-            text.MeasureText(segmentLabel, ref segBounds);
-            float segX = x + i * pixelsPerSegment - segBounds.Width / 2;
-            canvas.DrawText(segmentLabel, segX, labelY, text);
+            float segWidth = textFont.MeasureText(segmentLabel, text);
+            float segX = x + i * pixelsPerSegment - segWidth / 2;
+            canvas.DrawText(segmentLabel, segX, labelY, textFont, text);
         }
     }
 

@@ -352,7 +352,6 @@ public class MilitarySymbologyRenderer : IDisposable
         using var textPaint = new SKPaint
         {
             Color = SKColors.Black,
-            TextSize = 8,
             IsAntialias = true
         };
 
@@ -955,8 +954,7 @@ public class MilitarySymbologyRenderer : IDisposable
 
     private float MeasureTextWidth(string text, SKFont font)
     {
-        using var paint = new SKPaint();
-        return paint.MeasureText(text);
+        return font.MeasureText(text);
     }
 
     #endregion
