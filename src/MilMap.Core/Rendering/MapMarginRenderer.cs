@@ -184,19 +184,18 @@ public class MapMarginRenderer
         using var titlePaint = new SKPaint
         {
             Color = _options.TextColor,
-            TextSize = _options.TitleFontSize,
-            IsAntialias = true,
-            TextAlign = SKTextAlign.Center,
-            Typeface = SKTypeface.FromFamilyName(null, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
+            IsAntialias = true
         };
+        using var titleFont = new SKFont(
+            SKTypeface.FromFamilyName(null, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright),
+            _options.TitleFontSize);
 
         using var subtitlePaint = new SKPaint
         {
             Color = _options.TextColor,
-            TextSize = _options.SubtitleFontSize,
-            IsAntialias = true,
-            TextAlign = SKTextAlign.Center
+            IsAntialias = true
         };
+        using var subtitleFont = new SKFont(SKTypeface.Default, _options.SubtitleFontSize);
 
         float centerX = totalWidth / 2f;
         float y = 30;
@@ -204,21 +203,21 @@ public class MapMarginRenderer
         // Draw title
         if (!string.IsNullOrEmpty(_options.Title))
         {
-            canvas.DrawText(_options.Title, centerX, y, titlePaint);
+            canvas.DrawText(_options.Title, centerX, y, SKTextAlign.Center, titleFont, titlePaint);
             y += _options.TitleFontSize + 5;
         }
 
         // Draw subtitle
         if (!string.IsNullOrEmpty(_options.Subtitle))
         {
-            canvas.DrawText(_options.Subtitle, centerX, y, subtitlePaint);
+            canvas.DrawText(_options.Subtitle, centerX, y, SKTextAlign.Center, subtitleFont, subtitlePaint);
             y += _options.SubtitleFontSize + 5;
         }
 
         // Draw MGRS zone designator if provided
         if (!string.IsNullOrEmpty(_options.MgrsZone))
         {
-            canvas.DrawText($"MGRS Zone: {_options.MgrsZone}", centerX, y, subtitlePaint);
+            canvas.DrawText($"MGRS Zone: {_options.MgrsZone}", centerX, y, SKTextAlign.Center, subtitleFont, subtitlePaint);
         }
     }
 
@@ -227,10 +226,9 @@ public class MapMarginRenderer
         using var metadataPaint = new SKPaint
         {
             Color = _options.TextColor,
-            TextSize = _options.MetadataFontSize,
-            IsAntialias = true,
-            TextAlign = SKTextAlign.Left
+            IsAntialias = true
         };
+        using var metadataFont = new SKFont(SKTypeface.Default, _options.MetadataFontSize);
 
         float bottomAreaTop = totalHeight - _options.BottomMarginHeight + 10;
         float leftX = _options.LeftMarginWidth + 10;
@@ -252,7 +250,7 @@ public class MapMarginRenderer
             
             // Scale text below the bar
             float scaleY = bottomAreaTop + scaleBarResult.Bitmap.Height + 15;
-            canvas.DrawText($"Scale 1:{_options.ScaleRatio:N0}", leftX, scaleY, metadataPaint);
+            canvas.DrawText($"Scale 1:{_options.ScaleRatio:N0}", leftX, scaleY, metadataFont, metadataPaint);
             
             scaleBarResult.Bitmap.Dispose();
         }
@@ -280,16 +278,15 @@ public class MapMarginRenderer
         using var centerPaint = new SKPaint
         {
             Color = _options.TextColor,
-            TextSize = _options.MetadataFontSize,
-            IsAntialias = true,
-            TextAlign = SKTextAlign.Center
+            IsAntialias = true
         };
+        using var centerFont = new SKFont(SKTypeface.Default, _options.MetadataFontSize);
 
         float metadataCenterX = totalWidth / 2f;
 
         if (_options.ShowDatum)
         {
-            canvas.DrawText("Datum: WGS84", metadataCenterX, metadataY, centerPaint);
+            canvas.DrawText("Datum: WGS84", metadataCenterX, metadataY, SKTextAlign.Center, centerFont, centerPaint);
             metadataY += _options.MetadataFontSize + 4;
         }
 
@@ -299,7 +296,7 @@ public class MapMarginRenderer
             string utmZone = GetUtmZoneFromMgrs(_options.MgrsZone);
             if (!string.IsNullOrEmpty(utmZone))
             {
-                canvas.DrawText($"UTM Zone {utmZone}", metadataCenterX, metadataY, centerPaint);
+                canvas.DrawText($"UTM Zone {utmZone}", metadataCenterX, metadataY, SKTextAlign.Center, centerFont, centerPaint);
                 metadataY += _options.MetadataFontSize + 4;
             }
         }
@@ -307,13 +304,13 @@ public class MapMarginRenderer
         if (_options.ShowDate)
         {
             var date = _options.Date ?? DateTime.UtcNow;
-            canvas.DrawText($"Generated: {date:yyyy-MM-dd}", metadataCenterX, metadataY, centerPaint);
+            canvas.DrawText($"Generated: {date:yyyy-MM-dd}", metadataCenterX, metadataY, SKTextAlign.Center, centerFont, centerPaint);
             metadataY += _options.MetadataFontSize + 4;
         }
 
         if (!string.IsNullOrEmpty(_options.Notes))
         {
-            canvas.DrawText(_options.Notes, metadataCenterX, metadataY, centerPaint);
+            canvas.DrawText(_options.Notes, metadataCenterX, metadataY, SKTextAlign.Center, centerFont, centerPaint);
         }
     }
 

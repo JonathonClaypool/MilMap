@@ -606,10 +606,9 @@ public class ContourRenderer
         using var labelPaint = new SKPaint
         {
             Color = _options.LabelColor,
-            TextSize = _options.LabelFontSize,
-            IsAntialias = true,
-            Typeface = SKTypeface.Default
+            IsAntialias = true
         };
+        using var labelFont = new SKFont(SKTypeface.Default, _options.LabelFontSize);
 
         using var backgroundPaint = new SKPaint
         {
@@ -623,8 +622,7 @@ public class ContourRenderer
                 continue;
 
             string label = $"{(int)contour.Elevation}";
-            var textBounds = new SKRect();
-            labelPaint.MeasureText(label, ref textBounds);
+            labelFont.MeasureText(label, out SKRect textBounds, labelPaint);
 
             // Find positions along the contour for labels
             float totalLength = 0;
@@ -682,7 +680,7 @@ public class ContourRenderer
                 canvas.DrawRect(bgRect, backgroundPaint);
 
                 // Text
-                canvas.DrawText(label, 0, 0, labelPaint);
+                canvas.DrawText(label, 0, 0, labelFont, labelPaint);
                 canvas.Restore();
 
                 labelPos += _options.LabelSpacingPixels;

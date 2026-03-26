@@ -152,18 +152,18 @@ public class MgrsGridRenderer
         using var labelPaint = new SKPaint
         {
             Color = _options.LabelColor,
-            TextSize = _options.LabelFontSize,
-            IsAntialias = true,
-            Typeface = SKTypeface.Default
+            IsAntialias = true
         };
+        using var labelFont = new SKFont(SKTypeface.Default, _options.LabelFontSize);
 
         using var principalPaint = new SKPaint
         {
             Color = _options.LabelColor,
-            TextSize = _options.PrincipalDigitFontSize,
-            IsAntialias = true,
-            Typeface = SKTypeface.FromFamilyName(null, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright)
+            IsAntialias = true
         };
+        using var principalFont = new SKFont(
+            SKTypeface.FromFamilyName(null, SKFontStyleWeight.Bold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright),
+            _options.PrincipalDigitFontSize);
 
         // Get all zones that the map spans
         var zones = MgrsBoundary.GetZonesForBounds(minLat, maxLat, minLon, maxLon);
@@ -180,7 +180,7 @@ public class MgrsGridRenderer
                 minLat, maxLat, minLon, maxLon,
                 baseMap.Width, baseMap.Height, marginWidth,
                 pixelsPerDegreeLon, pixelsPerDegreeLat,
-                linePaint, labelPaint, principalPaint);
+                linePaint, labelPaint, labelFont, principalPaint, principalFont);
         }
 
         // Draw zone boundary lines (thicker lines at zone edges)
@@ -209,7 +209,7 @@ public class MgrsGridRenderer
         int mapWidth, int mapHeight,
         int marginWidth,
         double pixelsPerDegreeLon, double pixelsPerDegreeLat,
-        SKPaint linePaint, SKPaint labelPaint, SKPaint principalPaint)
+        SKPaint linePaint, SKPaint labelPaint, SKFont labelFont, SKPaint principalPaint, SKFont principalFont)
     {
         int zone = zoneInfo.Zone;
 
@@ -244,7 +244,7 @@ public class MgrsGridRenderer
 
                 if (_options.ShowLabels)
                 {
-                    DrawEastingLabel(canvas, easting, pixelX, marginWidth, mapHeight, labelPaint, principalPaint);
+                    DrawEastingLabel(canvas, easting, pixelX, marginWidth, mapHeight, labelPaint, labelFont, principalPaint, principalFont);
                 }
             }
         }
@@ -280,7 +280,7 @@ public class MgrsGridRenderer
                     // Only show labels at the left edge of the map or at zone boundaries
                     if (_options.ShowLabels && Math.Abs(startPixelX - marginWidth) < 1)
                     {
-                        DrawNorthingLabel(canvas, northing, pixelY, marginWidth, mapWidth, labelPaint, principalPaint);
+                        DrawNorthingLabel(canvas, northing, pixelY, marginWidth, mapWidth, labelPaint, labelFont, principalPaint, principalFont);
                     }
                 }
             }
@@ -333,48 +333,46 @@ public class MgrsGridRenderer
     private void DrawEastingLabel(
         SKCanvas canvas, double easting, float pixelX,
         int marginWidth, int mapHeight,
-        SKPaint labelPaint, SKPaint principalPaint)
+        SKPaint labelPaint, SKFont labelFont, SKPaint principalPaint, SKFont principalFont)
     {
         // Format: full value is like 385000
         // Principal digits are the kilometers (85 from 385)
         int kmValue = (int)(easting / 1000) % 100;
         string label = kmValue.ToString("00");
 
-        var bounds = new SKRect();
-        principalPaint.MeasureText(label, ref bounds);
+        principalFont.MeasureText(label, out SKRect bounds, principalPaint);
 
         // Draw at bottom margin
         float textY = marginWidth + mapHeight + bounds.Height + 5;
         float textX = pixelX - bounds.Width / 2;
 
-        canvas.DrawText(label, textX, textY, principalPaint);
+        canvas.DrawText(label, textX, textY, principalFont, principalPaint);
 
         // Draw at top margin
         textY = marginWidth - 5;
-        canvas.DrawText(label, textX, textY, principalPaint);
+        canvas.DrawText(label, textX, textY, principalFont, principalPaint);
     }
 
     private void DrawNorthingLabel(
         SKCanvas canvas, double northing, float pixelY,
         int marginWidth, int mapWidth,
-        SKPaint labelPaint, SKPaint principalPaint)
+        SKPaint labelPaint, SKFont labelFont, SKPaint principalPaint, SKFont principalFont)
     {
         // Principal digits are the kilometers (last 2 digits of km value)
         int kmValue = (int)(northing / 1000) % 100;
         string label = kmValue.ToString("00");
 
-        var bounds = new SKRect();
-        principalPaint.MeasureText(label, ref bounds);
+        principalFont.MeasureText(label, out SKRect bounds, principalPaint);
 
         // Draw at left margin
         float textX = marginWidth - bounds.Width - 5;
         float textY = pixelY + bounds.Height / 2;
 
-        canvas.DrawText(label, textX, textY, principalPaint);
+        canvas.DrawText(label, textX, textY, principalFont, principalPaint);
 
         // Draw at right margin
         textX = marginWidth + mapWidth + 5;
-        canvas.DrawText(label, textX, textY, principalPaint);
+        canvas.DrawText(label, textX, textY, principalFont, principalPaint);
     }
 
     /// <summary>
